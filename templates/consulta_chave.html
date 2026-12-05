@@ -1,0 +1,13 @@
+<button class="secundario" type="button" data-abrir-chave aria-haspopup="dialog">
+    Ver chave
+</button>
+<dialog class="consulta-chave" data-chave="{{ url_for('chave') }}" aria-labelledby="titulo-chave">
+    <div class="consulta-chave-cabecalho">
+        <h2 id="titulo-chave">Chave do torneio</h2>
+        <form method="dialog">
+            <button class="secundario" type="submit" autofocus>Fechar</button>
+        </form>
+    </div>
+    <p data-estado-chave role="status">Carregando a chave…</p>
+    <div class="chave-rolagem" data-conteudo-chave></div>
+</dialog>

@@ -1,4 +1,32 @@
-<h1>Painel Admin</h1>
-<form method="post">
-    <button type="submit">🚀 Iniciar Torneio</button>
-</form>
+{% extends "base.html" %}
+{% block title %}Painel do anfitrião · Torneio de Jogos{% endblock %}
+{% block content %}
+<main class="painel">
+    <h1>Painel do anfitrião</h1>
+    {% if session.get('admin') %}
+        {% if iniciado %}
+            <p>Você pode acompanhar a votação e encerrar um duelo assim que houver pelo menos um voto.</p>
+            <a class="botao" href="{{ url_for('votacao') }}">Acompanhar torneio</a>
+        {% else %}
+            <p>O sorteio escolhe até 16 jogos do catálogo. Cada duelo termina ao atingir a meta de votos.</p>
+            <form method="post" action="{{ url_for('iniciar') }}">
+                <input type="hidden" name="token" value="{{ token }}">
+                <label for="max_votos">Votos por duelo</label>
+                <input id="max_votos" type="number" min="1" name="max_votos" value="5" required>
+                <button class="botao" type="submit">Iniciar torneio</button>
+            </form>
+        {% endif %}
+        {% if not session.get('nome') %}
+            <a class="link-secundario" href="{{ url_for('login') }}">Entrar também como jogador</a>
+        {% endif %}
+    {% else %}
+        <form method="post">
+            <input type="hidden" name="token" value="{{ token }}">
+            <label for="codigo">Senha do anfitrião</label>
+            <input id="codigo" type="password" name="codigo" autocomplete="current-password" required>
+            <button class="botao" type="submit">Abrir painel</button>
+        </form>
+    {% endif %}
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+</main>
+{% endblock %}

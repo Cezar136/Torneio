@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Torneio de Jogos{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='torneio.css') }}">
+    <script src="{{ url_for('static', filename='torneio.js') }}" defer></script>
+</head>
+<body>
+    <header class="topo">
+        <a class="marca" href="{{ url_for('aguardando') if session.get('nome') else url_for('login') }}">
+            <span class="marca-icone" aria-hidden="true">✦</span>
+            Torneio<span class="marca-detalhe"> de Jogos</span>
+        </a>
+        {% if session.get('nome') %}
+            <span class="identidade">{{ session.nome }}</span>
+        {% endif %}
+    </header>
+    {% block content %}{% endblock %}
+</body>
+</html>

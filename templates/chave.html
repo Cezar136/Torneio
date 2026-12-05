@@ -1,0 +1,35 @@
+{% if fases %}
+<div class="chave-fases" style="--duelos-iniciais: {{ fases[0].confrontos | length }}">
+    {% for fase in fases %}
+    <section class="chave-fase">
+        <h3>{{ fase.nome }}</h3>
+        <ol role="list">
+        {% for duelo in fase.confrontos %}
+            <li class="chave-casa">
+                <div class="chave-duelo"{% if duelo.atual %} aria-current="step"{% endif %}>
+                    {% for jogo in duelo.jogos %}
+                        {% set situacao = "passou" if duelo.vencedor == lados[loop.index0] else "eliminado" if duelo.vencedor else "indefinido" if not jogo else "" %}
+                        <span class="chave-jogo {{ situacao }}"{% if jogo %} title="{{ jogo.nome }}"{% endif %}>
+                            {% if situacao == "passou" %}<span aria-label="Vencedor">✓</span> {% endif %}
+                            {{ jogo.nome if jogo else "A definir" }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </li>
+        {% endfor %}
+        </ol>
+    </section>
+    {% endfor %}
+</div>
+<div class="chave-rodape">
+    {% if campeao %}
+        <span class="classificado">Campeão <strong>{{ campeao.nome }}</strong></span>
+    {% else %}
+        <span class="em-votacao">Borda amarela · Em votação</span>
+    {% endif %}
+    <span class="classificado">✓ Vencedor</span>
+    <span class="fora">Eliminado</span>
+</div>
+{% else %}
+<p>O torneio ainda não começou.</p>
+{% endif %}

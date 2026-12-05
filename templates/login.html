@@ -1,5 +1,15 @@
-<h1>Entrar no Torneio</h1>
-<form method="post">
-    <input type="text" name="nome" placeholder="Seu nome" required>
-    <button type="submit">OK</button>
-</form>
+{% extends "base.html" %}
+{% block title %}Entrar · Torneio de Jogos{% endblock %}
+{% block content %}
+<main class="painel">
+    <h1>Entrar no torneio</h1>
+    <form method="post">
+        <input type="hidden" name="token" value="{{ token }}">
+        <label for="nome">Seu nome</label>
+        <input id="nome" name="nome" maxlength="40" autocomplete="nickname" required>
+        <button class="botao" type="submit">Entrar</button>
+    </form>
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+    <a class="link-secundario" href="{{ url_for('admin') }}">Painel do anfitrião</a>
+</main>
+{% endblock %}

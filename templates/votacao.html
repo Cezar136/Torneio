@@ -1,158 +1,63 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Torneio</title>
+{% extends "base.html" %}
+{% block title %}{{ fase }} · Torneio de Jogos{% endblock %}
+{% block content %}
+<main class="arena" data-arena data-votacao="{{ url_for('votacao') }}"
+      data-status="{{ url_for('status') }}" data-campeao="{{ url_for('campeao') }}"
+      data-pode-votar="{{ pode_votar | tojson }}">
+    <script type="application/json" id="estado-inicial">{{ estado | tojson }}</script>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #111;
-            color: white;
-            text-align: center;
-        }
-
-        h1 {
-            margin-top: 20px;
-        }
-
-        .placar {
-            margin: 15px;
-            font-size: 18px;
-        }
-
-        .barra-container {
-            width: 60%;
-            margin: 10px auto;
-            background: #333;
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .barra {
-            height: 20px;
-            background: #00ff88;
-            width: {{ (votos_atual / max_votos) * 100 }}%;
-            transition: 0.3s;
-        }
-
-        .confronto {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 40px;
-            margin-top: 40px;
-        }
-
-        .card {
-            background: #1c1c1c;
-            padding: 20px;
-            border-radius: 20px;
-            transition: 0.3s;
-            cursor: pointer;
-        }
-
-        .card:hover {
-            transform: scale(1.05);
-            background: #292929;
-        }
-
-        img {
-            width: 250px;
-            border-radius: 15px;
-        }
-
-        button {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 18px;
-        }
-
-        .vs {
-            font-size: 40px;
-            font-weight: bold;
-            color: #888;
-        }
-
-        .campeao {
-            margin-top: 50px;
-            font-size: 30px;
-            color: gold;
-        }
-    </style>
-</head>
-<body>
-
-<h1>🔥 Torneio 🔥</h1>
-
-<div class="placar" id="placar">
-    Votos: {{ votos_atual }} / {{ max_votos }}
-</div>
-
-<div class="barra-container">
-    <div class="barra" id="barra"></div>
-</div>
-
-{% if not torneio_campeao %}
-<form action="/votar" method="post">
-
-    <div class="confronto">
-
-        <button type="submit" name="escolha" value="esquerda">
-            <div class="card">
-                <img src="{{ url_for('static', filename=confronto.esquerda.imagem) }}">
-                <h3>{{ confronto.esquerda.nome }}</h3>
+    {% include "consulta_chave.html" %}
+    <div class="progresso">
+        {% if estado.total == 1 %}
+            <h1>{{ fase }}</h1>
+        {% else %}
+            <p class="nome-fase">{{ fase }}</p>
+            <h1>Duelo {{ estado.numero }} de {{ estado.total }}</h1>
+            <div class="segmentos" aria-hidden="true">
+                {% for numero in range(1, estado.total + 1) %}
+                    <span class="{{ 'completo' if numero < estado.numero else 'atual' if numero == estado.numero }}"></span>
+                {% endfor %}
             </div>
-        </button>
-
-        <div class="vs">VS</div>
-
-        <button type="submit" name="escolha" value="direita">
-            <div class="card">
-                <img src="{{ url_for('static', filename=confronto.direita.imagem) }}">
-                <h3>{{ confronto.direita.nome }}</h3>
-            </div>
-        </button>
-
+        {% endif %}
     </div>
 
-</form>
-{% endif %}
+    <form class="duelo" method="post" action="{{ url_for('votar') }}" data-form-voto>
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="hidden" name="duelo" value="{{ estado.id }}">
+        {% for lado in lados %}
+            {% if not loop.first %}<span class="versus" aria-hidden="true">VS</span>{% endif %}
+            <article class="cartao" data-lado="{{ lado }}">
+                <img src="{{ url_for('static', filename=confronto[lado].imagem) }}" alt=""
+                     width="600" height="900">
+                <div class="cartao-info">
+                    <h2>{{ confronto[lado].nome }}</h2>
+                    {% if pode_votar %}
+                    <button class="botao-voto" type="submit" disabled name="escolha" value="{{ lado }}"
+                            aria-label="Votar em {{ confronto[lado].nome }}">Votar neste jogo</button>
+                    {% endif %}
+                    <div class="placar" data-placar hidden></div>
+                </div>
+            </article>
+        {% endfor %}
+    </form>
 
-{% if torneio_campeao %}
-    <div class="campeao">
-        🏆 CAMPEÃO: {{ torneio_campeao.nome }} 🏆
+    <div class="retorno">
+        <noscript>Ative o JavaScript para participar da votação.</noscript>
+        <p data-mensagem role="status"></p>
+        <p data-erro class="erro" role="status" hidden></p>
+        {% if pode_votar %}
+        <button class="secundario" type="button" data-trocar hidden>Trocar voto</button>
+        {% endif %}
+        {% if not pode_votar %}
+        <a class="secundario" href="{{ url_for('login') }}">Entrar para votar</a>
+        {% endif %}
+        {% if session.get('admin') %}
+        <form action="{{ url_for('encerrar') }}" method="post" data-form-encerrar>
+            <input type="hidden" name="token" value="{{ token }}">
+            <input type="hidden" name="duelo" value="{{ estado.id }}">
+            <button class="secundario" type="submit" disabled>Encerrar duelo</button>
+        </form>
+        {% endif %}
     </div>
-{% endif %}
-
-<script>
-let confrontoAtual = {{ confronto_atual }};
-
-function atualizar() {
-    fetch("/status")
-        .then(res => res.json())
-        .then(data => {
-
-            if (data.campeao) {
-                document.body.innerHTML =
-                    "<h1>🏆 Campeão: " + data.campeao + "</h1>";
-                return;
-            }
-
-            document.getElementById("placar").innerText =
-                "Votos: " + data.votos_atual + " / " + data.max_votos;
-
-            document.getElementById("barra").style.width =
-                (data.votos_atual / data.max_votos * 100) + "%";
-
-            if (data.confronto_atual !== confrontoAtual) {
-                location.reload();
-            }
-        });
-}
-
-setInterval(atualizar, 2000);
-</script>
-
-</body>
-</html>
+</main>
+{% endblock %}

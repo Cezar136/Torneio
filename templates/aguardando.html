@@ -1,13 +1,14 @@
-<script>
-function verificar() {
-    fetch("/status")
-        .then(res => res.json())
-        .then(data => {
-            if (!data.campeao && data.confronto_atual !== undefined) {
-                window.location.href = "/votacao";
-            }
-        });
-}
-
-setInterval(verificar, 2000);
-</script>
+{% extends "base.html" %}
+{% block title %}Sala de espera · Torneio de Jogos{% endblock %}
+{% block content %}
+<main class="painel painel-centro" data-espera data-status="{{ url_for('status') }}"
+      data-votacao="{{ url_for('votacao') }}" data-campeao="{{ url_for('campeao') }}">
+    <div class="pulso" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Aguardando o anfitrião</h1>
+    <p>A votação abre automaticamente quando o torneio começar.</p>
+    <p class="erro" data-erro role="status" hidden></p>
+    {% if session.get('admin') %}
+        <a class="link-secundario" href="{{ url_for('admin') }}">Configurar torneio</a>
+    {% endif %}
+</main>
+{% endblock %}
